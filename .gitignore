@@ -1,0 +1,19 @@
+# 构建产物
+.build/
+out/
+公式表/
+*.pdf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# macOS
+.DS_Store
+._*
+
+# 编辑器
+.idea/
+.vscode/
