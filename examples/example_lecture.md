@@ -13,7 +13,7 @@ date: 2026-12-01
 
 $t$ 时点购买「$T$ 时点确定支付 1 元」的今天价格；正利率下 $0<Z<1$，$1/Z$ 是累积增长因子。
 
-$$ Z(t,T)=\frac{P_{z}(t,T)}{100} $$ {#eq:df} 折现因子：面值 100 的零息债券价格除以 100
+$$ Z(t,T)=\frac{P_{z}(t,T)}{100} $$ {#eq:df} 〔备〕**Discount Factor（折现因子）**：面值 100 的零息债券价格除以 100
 
 | 符号 | 含义 |
 | --- | --- |
@@ -28,7 +28,7 @@ $$ Z(t,T)=\frac{P_{z}(t,T)}{100} $$ {#eq:df} 折现因子：面值 100 的零息
 
 期限越长，折现因子越小；这是「利率为正」的等价说法。
 
-$$ T_{1}<T_{2}\ \Longrightarrow\ Z(t,T_{1})\ge Z(t,T_{2}) $$ {#eq:mono} 折现因子随期限单调递减（正利率下）
+$$ T_{1}<T_{2}\ \Longrightarrow\ Z(t,T_{1})\ge Z(t,T_{2}) $$ {#eq:mono} 〔备〕**Monotonicity of $Z$（折现因子单调性）**：正利率下长端不高于短端
 
 同一天 91 天期 $Z=0.98739$、182 天期 $Z=0.97477$。不同时点的 $Z$ 不可直接比较；负利率环境下
 （2014 年后欧元区、日本）$Z>1$ 也合法。
@@ -45,7 +45,7 @@ $$ T_{1}<T_{2}\ \Longrightarrow\ Z(t,T_{1})\ge Z(t,T_{2}) $$ {#eq:mono} 折现�
 
 一年复利 $n$ 次，$r_{n}$ 是年化报价利率、$r_{n}/n$ 是每期利率、共复利 $n(T-t)$ 期。
 
-$$ Z(t,T)=\left[1+\frac{r_{n}(t,T)}{n}\right]^{-n(T-t)},\qquad r_{n}(t,T)=n\left[Z(t,T)^{-\frac{1}{n(T-t)}}-1\right] $$ {#eq:comp} 由利率求折现因子（左）与由折现因子反解报价利率（右）
+$$ Z(t,T)=\left[1+\frac{r_{n}(t,T)}{n}\right]^{-n(T-t)},\qquad r_{n}(t,T)=n\left[Z(t,T)^{-\frac{1}{n(T-t)}}-1\right] $$ {#eq:comp} **Compounding & Discount Factor（复利报价与折现因子互转）**：左式由利率求折现因子，右式反解报价利率
 
 | 符号 | 含义 |
 | --- | --- |
@@ -57,7 +57,7 @@ $$ Z(t,T)=\left[1+\frac{r_{n}(t,T)}{n}\right]^{-n(T-t)},\qquad r_{n}(t,T)=n\left
 
 ### 半年复利（美国国债标准口径）
 
-$$ Z(t,T)=\frac{1}{\left(1+\dfrac{r_{2}(t,T)}{2}\right)^{2(T-t)}} $$ {#eq:semi} 半年复利：每期利率 $r_{2}/2$，指数为复利期数
+$$ Z(t,T)=\frac{1}{\left(1+\dfrac{r_{2}(t,T)}{2}\right)^{2(T-t)}} $$ {#eq:semi} **Semi-Annual Discounting（半年复利折现）**：每期利率 $r_{2}/2$，指数为复利期数
 
 今天投 100、$r_{2}=5\%$，一年后 $100\times1.025^{2}=105.0625$，故 $Z=100/105.0625=0.95181$；
 反向：价格 95.713 ⇒ $Z=0.95713$ ⇒ $r_{2}=2(0.95713^{-1/2}-1)=4.43\%$。
@@ -65,7 +65,7 @@ $$ Z(t,T)=\frac{1}{\left(1+\dfrac{r_{2}(t,T)}{2}\right)^{2(T-t)}} $$ {#eq:semi} 
 
 ### 连续复利（对数折现率）
 
-$$ r(t,T)=-\frac{\ln Z(t,T)}{T-t},\qquad Z(t,T)=e^{-r(t,T)(T-t)} $$ {#eq:cont} 连续复利：折现因子取对数再年化
+$$ r(t,T)=-\frac{\ln Z(t,T)}{T-t},\qquad Z(t,T)=e^{-r(t,T)(T-t)} $$ {#eq:cont} **Continuous Compounding（连续复利折现）**：折现因子取对数再年化
 
 $r$ 即对数收益率：利率可加（多期相加）、求导方便（$\mathrm{d}Z/\mathrm{d}r=-(T-t)Z$），衍生品定价常用。
 $Z>1$ 等价于 $r<0$。
@@ -74,7 +74,7 @@ $Z>1$ 等价于 $r<0$。
 
 同一笔现金流只有一个 $Z$，所以各口径之间必须满足下面的恒等式（全章的「汇率表」）。
 
-$$ r(t,T)=n\ln\left(1+\frac{r_{n}(t,T)}{n}\right),\qquad r_{n}(t,T)=n\left[e^{r(t,T)/n}-1\right] $$ {#eq:convert} 连续复利与 $n$ 次复利报价互转
+$$ r(t,T)=n\ln\left(1+\frac{r_{n}(t,T)}{n}\right),\qquad r_{n}(t,T)=n\left[e^{r(t,T)/n}-1\right] $$ {#eq:convert} 〔备〕**Compounding Frequency Conversion（复利频率换算）**：连续复利与 $n$ 次复利报价互转
 
 | 复利频率 | $n$ | 年化报价 $r_{n}$ |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ $0.1138$ 美元 / 每 100 面值。
 
 同一时点不同期限的即期利率曲线；换算就是 $r(t,T)=-\ln Z(t,T)/(T-t)$。
 
-$$ s(t,T_{1},T_{2})=r(t,T_{2})-r(t,T_{1}) $$ {#eq:spread} 期限利差：长端减短端
+$$ s(t,T_{1},T_{2})=r(t,T_{2})-r(t,T_{1}) $$ {#eq:spread} 〔备〕**Term Spread（期限利差）**：长端减短端
 
 2008 年 6 月三只国库券 $Z=0.995399/0.990142/0.978716$ ⇒ $r=1.845\%/1.981\%/2.151\%$，
 1 年减 13 周仅约 0.31 个百分点（曲线很平）。利差为正称陡峭，为负称倒挂。
@@ -125,7 +125,7 @@ $$ s(t,T_{1},T_{2})=r(t,T_{2})-r(t,T_{1}) $$ {#eq:spread} 期限利差：长端�
 
 ### 零息债券价格
 
-$$ P_{z}(t,T)=100\times Z(t,T) $$ {#eq:pz} 零息债券价格：面值乘折现因子
+$$ P_{z}(t,T)=100\times Z(t,T) $$ {#eq:pz} 〔备〕**Zero-Coupon Bond Pricing（零息债券定价）**：面值乘折现因子
 
 长端缺少真正的零息报价，靠 STRIPS（本息剥离）或自助法补。100 是面值惯例，欧洲债券常用 1000/10000。
 
@@ -133,7 +133,7 @@ $$ P_{z}(t,T)=100\times Z(t,T) $$ {#eq:pz} 零息债券价格：面值乘折现�
 
 每期票息与本金各自用零息债券复制，价格是各笔现值之和。
 
-$$ P_{c}(t,T_{n})=\frac{c}{2}\times100\times\sum_{i=1}^{n}Z(t,T_{i})+100\times Z(t,T_{n}) $$ {#eq:pc} 附息债券价格：票息与本金分别贴现
+$$ P_{c}(t,T_{n})=\frac{c}{2}\times100\times\sum_{i=1}^{n}Z(t,T_{i})+100\times Z(t,T_{n}) $$ {#eq:pc} **Coupon Bond Pricing（附息债券定价）**：票息与本金分别贴现
 
 | 符号 | 含义 |
 | --- | --- |
@@ -151,7 +151,7 @@ $P_{c}=2.1875(0.97862+0.95718+0.936826)+102.1875\times0.91707=99.997$。
 
 从最短期限起逐个求解：第一只券只有一笔现金流，解出后每期只多一个未知数。
 
-$$ Z(t,T_{1})=\frac{P_{c}(t,T_{1})}{100\left(1+\dfrac{c_{1}}{2}\right)},\qquad Z(t,T_{i})=\frac{P_{c}(t,T_{i})-\dfrac{c_{i}}{2}\times100\times\sum_{j=1}^{i-1}Z(t,T_{j})}{100\left(1+\dfrac{c_{i}}{2}\right)} $$ {#eq:boot} 自助法：第一式解首个折现因子，第二式逐期递推
+$$ Z(t,T_{1})=\frac{P_{c}(t,T_{1})}{100\left(1+\dfrac{c_{1}}{2}\right)},\qquad Z(t,T_{i})=\frac{P_{c}(t,T_{i})-\dfrac{c_{i}}{2}\times100\times\sum_{j=1}^{i-1}Z(t,T_{j})}{100\left(1+\dfrac{c_{i}}{2}\right)} $$ {#eq:boot} **Bootstrapping（自助法）**：第一式解首个折现因子，第二式逐期递推
 
 | 符号 | 含义 |
 | --- | --- |
@@ -166,7 +166,7 @@ $Z_{2}=(99.2343-1.375\times0.983607)/101.375=0.965542$；继续得 $Z_{3}=0.9476
 
 用**同一条平利率**贴现全部现金流，使现值等于价格的唯一 $y$。
 
-$$ P_{c}(t,T_{n})=\sum_{i=1}^{n}\frac{\frac{c}{2}\times100}{\left(1+\dfrac{y}{2}\right)^{2(T_{i}-t)}}+\frac{100}{\left(1+\dfrac{y}{2}\right)^{2(T_{n}-t)}} $$ {#eq:ytm} 到期收益率：单一半年复利利率贴现全部现金流
+$$ P_{c}(t,T_{n})=\sum_{i=1}^{n}\frac{\frac{c}{2}\times100}{\left(1+\dfrac{y}{2}\right)^{2(T_{i}-t)}}+\frac{100}{\left(1+\dfrac{y}{2}\right)^{2(T_{n}-t)}} $$ {#eq:ytm} **Yield to Maturity（到期收益率定价）**：单一半年复利利率贴现全部现金流
 
 | 符号 | 含义 |
 | --- | --- |
@@ -186,7 +186,7 @@ $$ P_{c}(t,T_{n})=\sum_{i=1}^{n}\frac{\frac{c}{2}\times100}{\left(1+\dfrac{y}{2}
 
 ### 国库券的贴现率报价
 
-$$ d=\frac{100-P_{bill}(t,T)}{100}\times\frac{360}{n},\qquad P_{bill}(t,T)=100\left(1-d\times\frac{n}{360}\right) $$ {#eq:bill} 国库券贴现率（对面值、360 天年化）与价格互转
+$$ d=\frac{100-P_{bill}(t,T)}{100}\times\frac{360}{n},\qquad P_{bill}(t,T)=100\left(1-d\times\frac{n}{360}\right) $$ {#eq:bill} **Bank Discount Rate（银行贴现率与国库券价格互转）**：贴现率对面值、按 360 天年化
 
 $n$ 为日历天数。例 $d=5\%$、$n=91$ ⇒ $P=98.7361$。$d$ 是对**面值**的贴现比例，不是收益率；
 与按价格计的回报差一个 365/360 与价格口径（BEY）。
@@ -196,7 +196,7 @@ $n$ 为日历天数。例 $d=5\%$、$n=91$ ⇒ $P=98.7361$。$d$ 是对**面值*
 $$ \begin{aligned}
 \text{全价}&=\text{净价}+\text{应计利息},\\
 \text{应计利息}&=\text{本期全额票息}\times\frac{\text{上次付息日至结算日天数}}{\text{本期付息间隔天数}}
-\end{aligned} $$ {#eq:ai} 附息国债的报价（净价）与结算（全价）
+\end{aligned} $$ {#eq:ai} **Full vs Clean Price（全价、净价与应计利息）**：净价报价、全价结算
 
 例：票息 6%、每期 3 美元，上次付息后 60 天、本期 182 天 ⇒ 应计 $=3\times60/182=0.989$；
 净价 101.50 则实际付款 102.489。报净价是为了消除除息跳跌。
@@ -207,7 +207,7 @@ $$ \begin{aligned}
 
 票息每期按「上一重置日的半年期基准利率 + 固定利差」重设，期初定、期末付。
 
-$$ c(T_{i})=100\times\left[\frac{r_{2}(T_{i}-0.5)}{2}+s\right] $$ {#eq:frn} 每期票息金额（每 100 面值）
+$$ c(T_{i})=100\times\left[\frac{r_{2}(T_{i}-0.5)}{2}+s\right] $$ {#eq:frn} **FRN Coupon（浮动利率票息）**：每期票息金额（每 100 面值）
 
 | 符号 | 含义 |
 | --- | --- |
@@ -217,16 +217,16 @@ $$ c(T_{i})=100\times\left[\frac{r_{2}(T_{i}-0.5)}{2}+s\right] $$ {#eq:frn} 每�
 
 ### 无利差浮息债：重置日价格恒等于面值
 
-$$ \frac{100+100\times\dfrac{r_{2}}{2}}{1+\dfrac{r_{2}}{2}}=100 $$ {#eq:frnpar} 分子恰为分母的 100 倍：任意利率贴现回来都是面值
+$$ \frac{100+100\times\dfrac{r_{2}}{2}}{1+\dfrac{r_{2}}{2}}=100 $$ {#eq:frnpar} 〔备〕**Par Bond Identity（平价债券恒等式）**：分子恰为分母的 100 倍，任意利率贴现回面值
 
 $s=0$ 时，重置日的除息价格与未来利率无关，恒为 100；含息价值 $=$ 面值 $+$ 当期票息。
 利率风险被票息吸收，故利率久期接近于零（仍有利差久期与信用风险）。
 
 ### 利差与两次重置日之间的定价
 
-$$ P_{FR}(t,T)=P^{0}_{FR}(t,T)+100\times s\times\sum_{i=1}^{n}Z(t,T_{i}) $$ {#eq:frnspread} 含利差价格 = 无利差价格 + 利差的年金现值
+$$ P_{FR}(t,T)=P^{0}_{FR}(t,T)+100\times s\times\sum_{i=1}^{n}Z(t,T_{i}) $$ {#eq:frnspread} **Spread Decomposition（利差分解定价）**：含利差价格 = 无利差价格 + 利差的年金现值
 
-$$ P_{FR}(t,T)=Z(t,T_{i+1})\times100\times\left[1+\frac{r_{2}(T_{i})}{2}\right],\qquad T_{i}<t<T_{i+1} $$ {#eq:frnmid} 重置日之间：下一个重置日的含息价值再贴现回来
+$$ P_{FR}(t,T)=Z(t,T_{i+1})\times100\times\left[1+\frac{r_{2}(T_{i})}{2}\right],\qquad T_{i}<t<T_{i+1} $$ {#eq:frnmid} **FRN Between Resets（重置日间估值）**：下一个重置日的含息价值再贴现回来
 
 重置日验证：$Z(T_{i},T_{i+1})=1/[1+r_{2}(T_{i})/2]$，相乘得 100。$s\neq0$ 时价格随信用利差变动，
 利差久期是主要风险来源。

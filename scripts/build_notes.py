@@ -174,6 +174,7 @@ li { margin: 0 0 0.5mm; }
 
 
 # 公式表档：只有公式 + 式中的符号含义，尽量省纸，方便拼 cheat sheet
+# 说明行排在公式框上方、按「粗体名称 + 小一号解释」当小标题；整档纯黑，备用公式也不做浅灰
 FORMULAS_CSS = r"""
 body { font-size: 9.6pt; line-height: 1.5; text-align: left; }
 .doc-head { display: none; }
@@ -182,11 +183,21 @@ h2 { font-size: 11.5pt; margin: 4mm 0 1.4mm; padding-bottom: 0.6mm;
      border-bottom: 0.4pt solid #000; break-after: avoid; }
 .eq { margin: 0.9mm 0 0.25mm; padding-right: 13mm; }
 .eq-no { font-size: 8.8pt; }
-.eq-cap { font-size: 8.4pt; text-align: left; margin: 0.2mm 0 0.4mm; color: #222; }
 .math-display { font-size: 0.97em; }
-p.legend { font-size: 8.3pt; color: #222; text-indent: 0; margin: 0 0 1.2mm; line-height: 1.42;
+p.legend { font-size: 8.3pt; color: #000; text-indent: 0; margin: 0 0 1.2mm; line-height: 1.42;
            break-before: avoid; page-break-before: avoid; }   /* 「式中」不要和公式分页 */
 table.tbl { font-size: 8.4pt; margin: 0.6mm auto 1.4mm; }
+
+/* 说明行当小标题：.eq-wrap 的 DOM 顺序是 [公式, 说明]，倒序即说明在上 */
+.eq-wrap { display: flex; flex-direction: column-reverse; }
+.eq-cap { font-size: 8.2pt; line-height: 1.42; text-align: left; color: #000;
+          margin: 2.4mm 0 0; }
+.eq-cap strong { font-size: 10.4pt; }
+
+/* 纯黑：公式框线、编号、说明、式中一律 #000（覆盖〔备〕的 #9c9c9c / #c9c9c9） */
+.eq-body .katex-display { border-color: #000; }
+.eq-wrap.eq-dim .katex-display { border-color: #000; color: #000; }
+.eq-wrap.eq-dim .eq-cap, .eq-wrap.eq-dim .eq-no, p.legend-dim { color: #000; }
 """
 
 
