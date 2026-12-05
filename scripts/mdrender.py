@@ -21,7 +21,8 @@
 
     $$ Z(t,T) = e^{-r(t,T)(T-t)} $$ {#eq:df} 折现因子：t 时点对 T 到期的零息债券价格
                                       ^ 公式：自动编号 (2.1)，{#id} 供 {{eq:df}} 引用，
-                                        行尾文字是公式说明（正文下方小字 + 速查表条目）
+                                        行尾文字是公式说明（compact/full 在框下小字，
+                                        formulas 在框上方当小标题；并进速查表）
 
     | 符号 | 含义 |
     | --- | --- |
@@ -158,6 +159,10 @@ def parse_blocks(lines):
             if m:
                 eq["id"] = m.group(1)
                 eq["cap"] = EQ_ID.sub("", eq["cap"]).strip()
+            # 说明句以「〔备〕」开头 = 备用公式：整条渲染成浅灰，标记本身不显示
+            eq["dim"] = eq["cap"].startswith("〔备〕")
+            if eq["dim"]:
+                eq["cap"] = eq["cap"][len("〔备〕"):].strip()
             blocks.append(eq)
             continue
 
@@ -324,7 +329,7 @@ def _align_style(align, idx):
 
 def render_blocks(blocks, eqmap, errors):
     out = []
-    for b in blocks:
+    for idx, b in enumerate(blocks):
         k = b["k"]
         if k == "h2":
             pbc = ' class="pb"' if b.get("pb") else ""
@@ -332,18 +337,22 @@ def render_blocks(blocks, eqmap, errors):
         elif k == "h3":
             out.append(f'<h3><span class="no">{b["no"]}</span>{render_inline(b["text"], eqmap, errors)}</h3>')
         elif k == "p":
-            cls = ' class="legend"' if b["text"].startswith(("式中", "符号：")) else ""
+            legend = b["text"].startswith(("式中", "符号："))
+            cls = ' class="legend"' if legend else ""
+            if legend and idx > 0 and blocks[idx - 1].get("k") == "eq" and blocks[idx - 1].get("dim"):
+                cls = ' class="legend legend-dim"'
             out.append(f'<p{cls}>{render_inline(b["text"], eqmap, errors)}</p>')
         elif k == "eq":
             body = katexkit.display_tag(b["tex"])
+            dimcls = " eq-dim" if b.get("dim") else ""
             if b.get("no") is None:
-                out.append(f'<div class="eq-wrap"><div class="eq eq-plain">'
+                out.append(f'<div class="eq-wrap{dimcls}"><div class="eq eq-plain">'
                            f'<div class="eq-body">{body}</div></div></div>')
                 continue
             cap = ""
             if b["cap"]:
                 cap = f'<div class="eq-cap">{render_inline(b["cap"], eqmap, errors)}</div>'
-            out.append(f'<div class="eq-wrap"><div class="eq" data-eq="{b["no"]}">'
+            out.append(f'<div class="eq-wrap{dimcls}"><div class="eq" data-eq="{b["no"]}">'
                        f'<div class="eq-body">{body}</div>'
                        f'<div class="eq-no">({b["no"]})</div></div>{cap}</div>')
         elif k == "table":

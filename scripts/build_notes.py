@@ -135,6 +135,11 @@ table.ov-tbl td.ov-n { width: 12mm; text-align: right; white-space: nowrap; }
 
 /* ---------------- 索引说明 ---------------- */
 p.idx-note { font-size: 9pt; color: #222; text-indent: 0; margin: -1mm 0 4mm; }
+
+/* 备用公式：说明前加〔备〕触发；整条（框 / 公式 / 编号 / 说明 / 式中）浅灰 */
+.eq-wrap.eq-dim .katex-display { border-color: #c9c9c9; color: #9c9c9c; }
+.eq-wrap.eq-dim .eq-cap, .eq-wrap.eq-dim .eq-no { color: #9c9c9c; }
+p.legend-dim { color: #9c9c9c; }
 """
 
 # 紧凑档：为「公式 + 符号表 + 一两句」的汇总表式内容准备，间距整体收紧
