@@ -140,6 +140,23 @@ p.idx-note { font-size: 9pt; color: #222; text-indent: 0; margin: -1mm 0 4mm; }
 .eq-wrap.eq-dim .katex-display { border-color: #c9c9c9; color: #9c9c9c; }
 .eq-wrap.eq-dim .eq-cap, .eq-wrap.eq-dim .eq-no { color: #9c9c9c; }
 p.legend-dim { color: #9c9c9c; }
+
+/* 考点状态标记（公式说明最前面的〔必考〕〔可能考〕〔了解〕〔不考〕〔基础〕） */
+.eq-wrap.eq-req .katex-display { border-color: #1f4e9c; color: #1f4e9c; }
+.eq-wrap.eq-req .eq-cap, .eq-wrap.eq-req .eq-no { color: #1f4e9c; }
+.eq-wrap.eq-maybe .katex-display { border-color: #8a5a00; color: #8a5a00; }
+.eq-wrap.eq-maybe .eq-cap, .eq-wrap.eq-maybe .eq-no { color: #8a5a00; }
+.eq-wrap.eq-info .katex-display, .eq-wrap.eq-basic .katex-display { border-color: #5b6470; color: #5b6470; }
+.eq-wrap.eq-info .eq-cap, .eq-wrap.eq-info .eq-no,
+.eq-wrap.eq-basic .eq-cap, .eq-wrap.eq-basic .eq-no { color: #5b6470; }
+.eq-wrap.eq-nopass .katex-display { border-color: #b3261e; color: #a4262c; }
+.eq-wrap.eq-nopass .eq-cap, .eq-wrap.eq-nopass .eq-no { color: #a4262c; }
+p.legend-status[data-status="〔必考〕"] { color: #1f4e9c; }
+p.legend-status[data-status="〔可能考〕"] { color: #8a5a00; }
+p.legend-status[data-status="〔了解〕"], p.legend-status[data-status="〔基础〕"] { color: #5b6470; }
+p.legend-status[data-status="〔不考〕"] { color: #a4262c; }
+p.status-legend { font-size: 8.0pt; color: #555; margin: 0 0 1.4mm; }
+p.status-legend span.t { margin-right: 2.4mm; }
 """
 
 # 紧凑档：为「公式 + 符号表 + 一两句」的汇总表式内容准备，间距整体收紧
@@ -197,7 +214,24 @@ table.tbl { font-size: 8.4pt; margin: 0.6mm auto 1.4mm; }
 /* 纯黑：公式框线、编号、说明、式中一律 #000（覆盖〔备〕的 #9c9c9c / #c9c9c9） */
 .eq-body .katex-display { border-color: #000; }
 .eq-wrap.eq-dim .katex-display { border-color: #000; color: #000; }
-.eq-wrap.eq-dim .eq-cap, .eq-wrap.eq-dim .eq-no, p.legend-dim { color: #000; }
+
+/* 考点状态标记：公式表档也上色（覆盖上面的纯黑） */
+.eq-wrap.eq-req .katex-display { border-color: #1f4e9c; color: #1f4e9c; }
+.eq-wrap.eq-req .eq-cap, .eq-wrap.eq-req .eq-no { color: #1f4e9c; }
+.eq-wrap.eq-maybe .katex-display { border-color: #8a5a00; color: #8a5a00; }
+.eq-wrap.eq-maybe .eq-cap, .eq-wrap.eq-maybe .eq-no { color: #8a5a00; }
+.eq-wrap.eq-info .katex-display, .eq-wrap.eq-basic .katex-display { border-color: #5b6470; color: #5b6470; }
+.eq-wrap.eq-info .eq-cap, .eq-wrap.eq-info .eq-no,
+.eq-wrap.eq-basic .eq-cap, .eq-wrap.eq-basic .eq-no { color: #5b6470; }
+.eq-wrap.eq-nopass .katex-display { border-color: #b3261e; color: #a4262c; }
+.eq-wrap.eq-nopass .eq-cap, .eq-wrap.eq-nopass .eq-no { color: #a4262c; }
+p.legend-status { font-size: 8.0pt; }
+p.legend-status[data-status="〔必考〕"] { color: #1f4e9c; }
+p.legend-status[data-status="〔可能考〕"] { color: #8a5a00; }
+p.legend-status[data-status="〔了解〕"], p.legend-status[data-status="〔基础〕"] { color: #5b6470; }
+p.legend-status[data-status="〔不考〕"] { color: #a4262c; }
+p.status-legend { font-size: 8.0pt; color: #555; margin: 0 0 1.4mm; }
+p.status-legend span.t { margin-right: 2.4mm; }
 """
 
 

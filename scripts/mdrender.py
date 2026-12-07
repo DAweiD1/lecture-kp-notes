@@ -39,6 +39,19 @@ import re
 
 import katexkit
 
+# ---------------------------------------------------------------- 考点状态标记
+# 公式说明最前面写〔必考〕/〔可能考〕/〔了解〕/〔不考〕/〔基础〕，标记保留显示，
+# 整条公式（框线/公式/编号/说明/式中行）按状态上色；见 build_notes.py 的 CSS。
+STATUS_MARKERS = ("〔必考〕", "〔可能考〕", "〔了解〕", "〔不考〕", "〔基础〕")
+
+STATUS_CLASS = {"〔必考〕": " eq-req", "〔可能考〕": " eq-maybe", "〔了解〕": " eq-info",
+                "〔不考〕": " eq-nopass", "〔基础〕": " eq-basic"}
+
+
+def eq_status_class(b):
+    return STATUS_CLASS.get(b.get("status", ""), "")
+
+
 # ---------------------------------------------------------------- 正则
 INLINE_MATH = re.compile(r"(?<!\\)\$(?!\$)((?:\\.|[^$\\])+?)(?<!\\)\$")
 EQ_ID = re.compile(r"\{#(?:[a-z]+:)?([A-Za-z0-9_.-]+)\}")
@@ -163,6 +176,11 @@ def parse_blocks(lines):
             eq["dim"] = eq["cap"].startswith("〔备〕")
             if eq["dim"]:
                 eq["cap"] = eq["cap"][len("〔备〕"):].strip()
+            # 可选：考点状态标记（标记保留显示，由渲染层上色）
+            for _mk in STATUS_MARKERS:
+                if eq["cap"].startswith(_mk):
+                    eq["status"] = _mk
+                    break
             blocks.append(eq)
             continue
 
@@ -341,10 +359,12 @@ def render_blocks(blocks, eqmap, errors):
             cls = ' class="legend"' if legend else ""
             if legend and idx > 0 and blocks[idx - 1].get("k") == "eq" and blocks[idx - 1].get("dim"):
                 cls = ' class="legend legend-dim"'
+            elif legend and idx > 0 and blocks[idx - 1].get("k") == "eq" and blocks[idx - 1].get("status"):
+                cls = ' class="legend legend-status" data-status="%s"' % blocks[idx - 1]["status"]
             out.append(f'<p{cls}>{render_inline(b["text"], eqmap, errors)}</p>')
         elif k == "eq":
             body = katexkit.display_tag(b["tex"])
-            dimcls = " eq-dim" if b.get("dim") else ""
+            dimcls = (" eq-dim" if b.get("dim") else "") + eq_status_class(b)
             if b.get("no") is None:
                 out.append(f'<div class="eq-wrap{dimcls}"><div class="eq eq-plain">'
                            f'<div class="eq-body">{body}</div></div></div>')
@@ -432,7 +452,8 @@ def render_formula_index(eqs, eqmap, errors):
         if not b.get("no"):
             continue
         cap = f'<div class="eq-cap">{render_inline(b["cap"], eqmap, errors)}</div>' if b["cap"] else ""
-        rows.append(f'<div class="eq-wrap"><div class="eq" data-eq="{b["no"]}">'
+        cls = eq_status_class(b)
+        rows.append(f'<div class="eq-wrap{cls}"><div class="eq" data-eq="{b["no"]}">'
                     f'<div class="eq-body">{katexkit.display_tag(b["tex"])}</div>'
                     f'<div class="eq-no">({b["no"]})</div></div>{cap}</div>')
     return ('<h2 class="plain">附　公式速查</h2>'
@@ -477,6 +498,17 @@ def build_html(meta, blocks, css, katex_head, katex_body, errors, density="full"
     head.append("</header>")
 
     body = list(head)
+    # 可选：考点状态标记说明行（frontmatter status_legend: on 时显示在正文最前）
+    _statuses = []
+    for _b in blocks:
+        if _b.get("k") == "eq" and _b.get("status") and _b["status"] not in _statuses:
+            _statuses.append(_b["status"])
+    if _statuses and meta.get("status_legend", "").strip().lower() in ("on", "auto", "1", "true"):
+        _label = {"〔必考〕": "必考", "〔可能考〕": "可能考", "〔了解〕": "了解",
+                  "〔不考〕": "不考（跳过）", "〔基础〕": "前置"}
+        body.append('<p class="status-legend">标记：'
+                    + "".join('<span class="t">%s %s</span>' % (_s, _label.get(_s, "")) for _s in _statuses)
+                    + "</p>")
     if density == "full" and intro:
         body.append('<h2 class="plain">导读</h2>')
         body.append(render_blocks(intro, eqmap, errors))
@@ -541,4 +573,14 @@ def lint(blocks):
             if b["title"]:
                 _lint_text(b["title"], "块标题", out)
             out.extend(lint(b["blocks"]))
+    return out
+
+
+def status_map(text):
+    """提取 {eq-id: 状态标记}；用于重新抽取公式表后恢复考点标记（见 sync_status.py）。"""
+    _meta, body = split_frontmatter(text)
+    out = {}
+    for b in parse_blocks(body.split("\n")):
+        if b.get("k") == "eq" and b.get("id") and b.get("status"):
+            out[b["id"]] = b["status"]
     return out

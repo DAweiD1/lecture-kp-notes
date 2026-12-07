@@ -1,0 +1,92 @@
+# cheat sheet 流水线（A4 双面 2 页）
+
+目标：把一学期十几讲的公式表压成**一张 A4 双面、2 页、三栏、细框**的速查表。
+公式用 PNG（KaTeX 渲染）而不是 OMML，保证 Word 里看到的版式和 LibreOffice 导出的 PDF 完全一致。
+
+## 1. 输入与目录
+
+```
+<课程目录>/
+├── 公式表/L01..Lxx_*.md      # 公式表（源）
+├── scripts/                  # 从本 skill 复制 scripts/cheatsheet/* 进来
+├── parts/Lxx.py              # 生成：每讲一个 part
+└── .cache_formulas/          # 生成：公式图片（PNG + meta.json）
+```
+
+- 公式表里带 **〔不考〕** 标记的公式自动剔除；
+- 公式表 frontmatter 写 **`exam: 不考`** 的讲次整讲跳过（第 10 章这类）；
+- 剩下的公式按 `parts/Lxx.py` 顺序拼版（`L*.py` 自动发现、按编号排序）。
+
+## 2. 生成 parts
+
+```bash
+python3 scripts/from_formula_sheets.py --write
+```
+
+每行一个公式：
+
+```python
+("F", r"Duration（久期）", r"D=-\frac{1}{P}\frac{dP}{dr}", None, r"$D$ 久期；$P$ 价格；$r$ 利率"),
+#  类型  标题                LaTeX                         note  式中符号说明
+```
+
+- `F` 公式、`H` 小标题、`L` 普通行、`T`、`K`、`S`、`TB` 表格等，见 `sheetbase.py`。
+- 想要公式表之外的内容（老师口述的算法、补充公式）：写在 `from_formula_sheets.py` 的
+  `EXTRA`（按 eq id 插在指定公式后）和 `SUPPLEMENT_SYM`（补式中说明）。
+  **直接手改 `parts/*.py` 会在下次重抽时丢失。**
+
+## 3. 公式图片缓存
+
+```bash
+python3 scripts/render_formula_cache.py
+```
+
+- KaTeX + Playwright，按 `(label, tex)` 的 hash 缓存；只渲染新增/改动的公式。
+- 字号 `FORMULA_PT = 6.5`、`scale=6`（约 576 dpi），`MAX_CM = 9.02`（超过就拆成两行框）。
+- KaTeX 目录：`KATEX_DIR` 环境变量，或 `<课程目录>/scripts/vendor/katex`，或用本 skill 自带
+  `scripts/vendor/katex`。
+
+## 4. 拼 docx → pdf → 自检
+
+```bash
+bash scripts/build_pdf.sh --out cheat_sheet_A4.docx
+```
+
+`build_pdf.sh` 做四件事：渲染新公式 → `build_cheatsheet.py` 拼 docx → `soffice` 转 pdf →
+`qa_pdf.py` 检查。通过标准：
+
+- 页数正好 **2**；
+- `overflow problems: 0`；
+- 各栏底部 <98%（太低会浪费，太高容易压线）。
+
+## 5. 依赖与环境
+
+| 依赖 | 用途 |
+|---|---|
+| python3 + `python-docx` + `lxml` + `latex2mathml` | 生成 docx（`build_cheatsheet.py`） |
+| python3 + `playwright`（chromium） | 公式 PNG（`render_formula_cache.py`） |
+| python3 + `PyMuPDF` | 版式自检（`qa_pdf.py`） |
+| LibreOffice `soffice` | docx → pdf |
+| KaTeX（`scripts/vendor/katex`） | 公式渲染 |
+
+环境变量：`CHEATSHEET_PYTHON`（带 docx/latex2mathml 的解释器）、`CHEATSHEET_PYTHONPATH`
+（追加 site-packages）、`SOFFICE`、`KATEX_DIR`。不同 Python 环境混用时，用前两个变量把
+「生成 docx 的 Python」和「跑 playwright / fitz 的系统 python3」分开。
+
+## 6. 压缩到 2 页的顺序
+
+1. 先删**〔了解〕/〔可能考〕** 的公式（按标记）；
+2. 「式中」说明只留符号，删长解释；
+3. 合并同一主题的弱相关公式（同一条只留主干）；
+4. 调 `sheetbase.py` 三栏的列宽/行距（`COL_W`、字号）；
+5. 最后才考虑 `FORMULA_PT` 降到 6.0 pt（再小考场看不清）。
+
+## 7. 常见坑
+
+| 问题 | 原因 | 处理 |
+|---|---|---|
+| Word 与 PDF 版式不一致 | 用了 OMML 公式 | 统一走公式图片（`FormulaCache`） |
+| 公式框压到相邻行 | 框上下 padding 太小 / 行距太紧 | 调 `formulaimg.py` 框样式或 `FORMULA_PT` |
+| 重抽后手写的符号说明没了 | 改了 `parts/*.py` | 改写进 `SUPPLEMENT_SYM`/`EXTRA` |
+| 明明删了公式还是 2 页半 | 缓存的旧公式图片还在 | 重抽 parts 后重跑 `render_formula_cache.py`，再 `build_pdf.sh` |
+| 某一栏底部 100%+ | 该栏超了 | `qa_pdf.py` 打印会指出 column 与溢出量，删该栏对应的 part 条目 |

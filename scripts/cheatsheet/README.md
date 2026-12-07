@@ -1,0 +1,50 @@
+# cheat sheet 流水线（可复制到课程目录使用）
+
+把「公式表」压成 A4 双面 2 页的 cheat sheet。**用法：把本目录所有文件复制到
+`<课程目录>/scripts/`，然后在该目录下跑**（脚本按 `scripts/..` 找课程根目录）。
+
+## 目录约定
+
+```
+<课程目录>/
+├── 公式表/L01..Lxx_*.md      # 公式表（带〔不考〕标记的公式会被剔除）
+├── parts/Lxx.py              # 生成：每讲一个 part
+├── .cache_formulas/          # 生成：公式图片缓存
+└── scripts/                  # ← 本目录内容放这里
+```
+
+## 步骤
+
+```bash
+cd "<课程目录>"
+
+# 1) 抽 parts（自动跳过 frontmatter exam: 不考 的讲次 + 说明以〔不考〕开头的公式）
+python3 scripts/from_formula_sheets.py --write
+
+# 2) 公式图片缓存（需要 playwright；只渲染新公式）
+python3 scripts/render_formula_cache.py
+
+# 3) docx → pdf → 自检
+bash scripts/build_pdf.sh --out cheat_sheet_A4.docx
+```
+
+## 依赖
+
+- Python 3：`python-docx`、`lxml`、`latex2mathml`、`PyMuPDF`、`playwright`
+- LibreOffice（`soffice`）：docx → pdf
+- KaTeX：设 `KATEX_DIR=/path/to/vendor/katex`，或把 `vendor/katex` 放到 `scripts/` 下
+  （本 skill 自带 `scripts/vendor/katex`，MIT）
+
+## 环境变量
+
+| 变量 | 作用 |
+|---|---|
+| `CHEATSHEET_PYTHON` | 带 python-docx 的解释器（默认 `python3`） |
+| `SOFFICE` | LibreOffice 可执行文件路径 |
+| `KATEX_DIR` | KaTeX 目录 |
+
+## 调整
+
+- 公式表漏掉的公式 / 手写「式中」补充：改 `from_formula_sheets.py` 里的 `EXTRA`、`SUPPLEMENT_SYM`。
+- 版面：`sheetbase.py` 的列宽 `COL_W`、`build_cheatsheet.py` 的 `FORMULA_PT`、`formulaimg.py` 的 `MAX_CM`。
+- 2 页装不下：先用 `qa_pdf.py` 看哪栏溢出，再按 `references/cheat-sheet.md` 的压缩顺序删条目/压式中行。

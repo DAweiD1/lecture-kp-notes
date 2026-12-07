@@ -25,10 +25,11 @@ metadata:
 
 # 课程知识点汇总 + 公式表（lecture-kp-notes）
 
-输入一门课的原始材料（课件 PDF/PPT、习题与答案、考试与案例、老师板书），一讲输出**两份**文档：
+输入一门课的原始材料（课件 PDF/PPT、习题与答案、考试与案例、老师板书），一讲输出**两份**文档（可选第三份 cheat sheet）：
 
 1. **知识点总结**：公式 + 每个符号的含义 + 一两句解释；文字型知识点单列；习题归位；文末习题索引 + 术语表。4—8 页。
 2. **公式表**：从知识点总结里抽出来的「只有公式」版：公式 + 一句说明 + 「式中：符号 含义」。2—3 页。
+3. **cheat sheet（可选）**：把全部公式表压成 A4 双面 2 页、三栏细框；带〔不考〕标记的公式自动剔除。见 §九。
 
 **定位：这是做 cheat sheet 用的中间表、知识汇总表，不是讲义。** 判断标准：整份文档扫一遍，
 每个公式都能立刻看出「算什么、每个符号是什么、什么时候用」；需要背景推理时，最多两句话讲完。
@@ -152,6 +153,30 @@ KaTeX 随 skill 附带（`scripts/vendor/katex`，MIT），无需联网、不需
 - 表格 booktabs 三线、字号 8.9 pt；术语表整块不跨页；「式中」段落与它的公式不分页；
 - 页眉课程名 + 章名，页脚 `第 N 页 / 共 M 页`；全黑、无底色、无封面、无篇首标题块（标题只在页眉）。
 
+## 五·补 考点状态标记（可选，公式表/知识点总结通用）
+
+在公式说明的**最前面**写状态标记，整条公式（框线、公式、编号、说明、「式中」行）会按状态上色：
+
+| 标记 | 颜色 | 含义 |
+|---|---|---|
+| `〔必考〕` | 蓝 `#1f4e9c` | 明确要考 |
+| `〔可能考〕` | 棕 `#8a5a00` | 可能考 |
+| `〔了解〕` | 灰 `#5b6470` | 背景 / 不单独出题 |
+| `〔不考〕` | 红 `#a4262c` | 不考，直接跳过 |
+| `〔基础〕` | 灰 `#5b6470` | 前置知识 |
+
+写法（标记必须在说明最前，否则不识别）：
+
+```markdown
+$$ V_{FRA}(t)=N\left[M Z(t,T_{2})-Z(t,T_{1})\right] $$ {#eq:frav} 〔不考〕**FRA Value（复制法估值）**：M 份 T2 零息减 1 份 T1 零息
+```
+
+- 对 `formulas`（公式表）档同样生效——状态色会覆盖「整档纯黑」；`〔备〕` 的浅灰机制保持不变。
+- frontmatter 加 `status_legend: on` 时，正文最前自动加一行颜色图例（公式表档也有用）。
+- **重新抽取公式表会丢标记**：用 `formula_sheet.py --keep-status 旧公式表.md`，或抽完跑
+  `scripts/sync_status.py --from 旧公式表/L02.md --to 新公式表/L02.md`（支持 `--from-dir/--to-dir` 批量）。
+- 状态是「考试范围」的呈现，不是内容；学科变化时只改标记，不用改公式。
+
 ## 六、自检与返工
 
 `build_notes.py` 失败项按顺序处理：
@@ -190,14 +215,44 @@ KaTeX 随 skill 附带（`scripts/vendor/katex`，MIT），无需联网、不需
 - `scripts/katexkit.py` — KaTeX 内联（离线、单文件）
 - `scripts/scan_slides.py` — 课件 PDF → 逐页文字 + 位图
 - `scripts/new_note.py` — 新建一讲的源文件骨架
-- `scripts/formula_sheet.py` — 从知识点总结抽公式表（公式 + 一句 + 式中符号）
+- `scripts/formula_sheet.py` — 从知识点总结抽公式表（公式 + 一句 + 式中符号；`--keep-status` 继承考点标记）
+- `scripts/sync_status.py` — 按 `{#eq:id}` 把〔必考〕/〔不考〕等标记从一份公式表同步到另一份
+- `scripts/cheatsheet/` — 可选的 cheat sheet 流水线（抽 parts → 公式图片 → docx → pdf → QA，见 §十）
 - `references/syntax.md` — 源文件语法（frontmatter、公式、交叉引用、习题块、表格、`:::pagebreak`、`density`）
 - `references/authoring-guide.md` — 写作规范：公式三件套、篇幅控制、习题归位、数字处理
 - `references/layout-spec.md` — 版式参数（compact / formulas / full 三档，公式框与分页规则）
 - `references/qa-checklist.md` — 验收清单与故障排查
+- `references/cheat-sheet.md` — cheat sheet 流水线细节（parts 格式、依赖、2 页压缩技巧）
 - `examples/` — 完整样例（一份源文件，可同时构建知识点总结与公式表）
 
-## 九、发布 / 脱敏（开源前必做）
+## 九、可选的第三份产物：A4 双面 cheat sheet
+
+公式表齐了之后，可再压成「一张 A4 双面」带进考场（闭卷考试通常只允许一张纸两面）。
+
+```bash
+# 0) 目录约定（<课程目录>/ 下）
+#    公式表/L*.md          ← 公式表
+#    scripts/              ← 把本 skill 的 scripts/cheatsheet/* 复制到这里
+#    parts/ .cache_formulas/  ← 自动生成
+
+# 1) 抽 parts：每讲一个 parts/Lxx.py；自动跳过 frontmatter exam: 不考 的讲次和〔不考〕公式
+python3 scripts/from_formula_sheets.py --write
+
+# 2) 公式图片缓存（KaTeX + Playwright，6.5 pt）
+python3 scripts/render_formula_cache.py
+
+# 3) 拼 docx + 转 PDF + 版式自检（要求 2 页、0 溢栏）
+bash scripts/build_pdf.sh --out cheat_sheet_A4.docx
+```
+
+- 依赖：`python-docx`、`lxml`、`latex2mathml`、`PyMuPDF`、`playwright`、LibreOffice（`soffice`）；
+  KaTeX 用 `scripts/vendor/katex`（`KATEX_DIR` 可覆盖）。
+- 输出：`cheat_sheet_A4.pdf`（2 页）；`qa_pdf.py` 打印每页各栏占用与溢栏数，`overflow problems: 0` 才算过。
+- 想保留手写的「式中」补充/公式表漏掉的公式：改 `from_formula_sheets.py` 里的 `EXTRA` / `SUPPLEMENT_SYM`
+  （直接手改 `parts/*.py` 会被下次重抽覆盖）。
+- 版式/压缩技巧见 `references/cheat-sheet.md`。
+
+## 十、发布 / 脱敏（开源前必做）
 
 这套东西经常被放进公开仓库，发布前跑一遍：
 

@@ -85,6 +85,8 @@ def main():
     ap.add_argument("--out-dir", default=None, help="默认：源文件同级 公式表/")
     ap.add_argument("--no-build", action="store_true")
     ap.add_argument("--legends", default=None, help="补充式中说明的 JSON（键：lecture:eqNo）")
+    ap.add_argument("--keep-status", default=None, metavar="旧公式表.md",
+                    help="从旧公式表按 {#eq:id} 继承考点状态标记（〔必考〕/〔不考〕等）")
     args = ap.parse_args()
 
     src = pathlib.Path(args.src).expanduser().resolve()
@@ -93,6 +95,16 @@ def main():
     blocks = mdrender.parse_blocks(body.split("\n"))
     mdrender.assign_numbers(blocks, meta.get("lecture", "").strip())   # 先编号，供补充说明按编号匹配
     entries = extract_entries(blocks)
+    if args.keep_status:
+        ref = pathlib.Path(args.keep_status).expanduser().resolve()
+        smap = mdrender.status_map(ref.read_text(encoding="utf-8"))
+        kept = 0
+        for e in entries:
+            mk = smap.get(e["eq"].get("id") or "")
+            if mk and not e["eq"]["cap"].startswith(mk):
+                e["eq"]["cap"] = mk + e["eq"]["cap"]
+                kept += 1
+        print("· 继承考点标记 %d 条（源：%s）" % (kept, ref.name))
     if not entries:
         raise SystemExit(f"没有抽到公式（源文件里需要有说明的编号公式）：{src}")
 

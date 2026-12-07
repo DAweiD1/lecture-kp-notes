@@ -4,6 +4,8 @@
 
 1. **知识点总结**（4—8 页）：每个公式配符号逐项含义 + 一两句解释，文字型知识点单列，习题归到对应知识点，文末习题索引 + 术语表。
 2. **公式表**（2—3 页）：只留「公式 + 一句说明 + 式中符号含义」，每条公式自动加细线小框，可直接拼 cheat sheet。
+   可选给公式打考点状态标记（〔必考〕/〔可能考〕/〔了解〕/〔不考〕/〔基础〕），整条公式按状态上色。
+3. **cheat sheet（可选，2 页）**：把全部公式表压成 A4 双面三栏细框；〔不考〕公式自动剔除。见 `references/cheat-sheet.md`。
 
 一讲两份，**不做课程级合集**。论文式排版：A4 单栏、宋体正文、全黑、booktabs 三线表、KaTeX 真排版、单文件离线可用。
 
@@ -20,6 +22,10 @@ ln -s ~/.agents/skills/lecture-kp-notes ~/.claude/skills/lecture-kp-notes
 ```bash
 python3 -m pip install pymupdf playwright
 python3 -m playwright install chromium      # 用本机 Chrome 打印 PDF
+
+# 可选：cheat sheet 阶段还需要
+python3 -m pip install python-docx lxml latex2mathml
+# 以及 LibreOffice（soffice，用于 docx -> pdf）
 ```
 
 KaTeX 已随仓库附带（`scripts/vendor/katex/`，MIT），不需要 LaTeX、不需要联网。
