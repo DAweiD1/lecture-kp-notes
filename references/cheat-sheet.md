@@ -41,8 +41,12 @@ python3 scripts/from_formula_sheets.py --write
 python3 scripts/render_formula_cache.py
 ```
 
-- KaTeX + Playwright，按 `(label, tex)` 的 hash 缓存；只渲染新增/改动的公式。
-- 字号 `FORMULA_PT = 6.5`、`scale=6`（约 576 dpi），`MAX_CM = 9.02`（超过就拆成两行框）。
+- KaTeX + Playwright；**框里只画公式**，标题由 docx 正文行承担；按 `tex`（+ `CACHE_VERSION`）的
+  hash 缓存，只渲染新增/改动的公式。
+- 字号 `FORMULA_PT = 6.5`、`scale=6`（约 576 dpi）；框宽随公式自然宽度，`MAX_CM = 9.02`，
+  超过就由构建器等比缩到版心宽（构建日志打印 `[shrink]`）。
+- 版式：`sheetbase.py` 的 `fml()` 先输出标题行（左对齐、加粗、6.5 pt = 小六、`keep_with_next`），
+  再输出只含公式图片的段落（左对齐）；标题里的〔备〕标记在渲染时剥掉。
 - KaTeX 目录：`KATEX_DIR` 环境变量，或 `<课程目录>/scripts/vendor/katex`，或用本 skill 自带
   `scripts/vendor/katex`。
 
@@ -90,3 +94,5 @@ bash scripts/build_pdf.sh --out cheat_sheet_A4.docx
 | 重抽后手写的符号说明没了 | 改了 `parts/*.py` | 改写进 `SUPPLEMENT_SYM`/`EXTRA` |
 | 明明删了公式还是 2 页半 | 缓存的旧公式图片还在 | 重抽 parts 后重跑 `render_formula_cache.py`，再 `build_pdf.sh` |
 | 某一栏底部 100%+ | 该栏超了 | `qa_pdf.py` 打印会指出 column 与溢出量，删该栏对应的 part 条目 |
+| 标题和公式框左边缘对不上（整图右移约 9 pt） | LibreOffice 把 `wp:inline` 缺省的 `distL` 当 0.125 in | `sheetbase.py` 把 `distT/distB/distL/distR` 显式清零（已内置） |
+| 旧缓存把标题画进了框里 | 版式改了但 `CACHE_VERSION` 没变 | 改 `formulaimg.py` 的 `CACHE_VERSION` 后重跑 `render_formula_cache.py` |

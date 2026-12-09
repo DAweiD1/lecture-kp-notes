@@ -1,13 +1,18 @@
 # -*- coding: utf-8 -*-
-"""把「标签 + LaTeX 公式」渲染成带细框的高清 PNG（KaTeX + Playwright）。
+"""把 LaTeX 公式渲染成带细框的高清 PNG（KaTeX + Playwright）。
 
 为什么用图片：LibreOffice 导出 PDF 时把 OMML 公式固定按 12 pt 渲染（忽略 w:sz），
-Word 又按 w:sz 走，两边版式对不上。图片则 Word / PDF 完全一致，字号可自由设定，
-而且能把「标签 + 公式」作为一个整体对齐（不会出现公式浮在上一行、标签落在下一行）。
+Word 又按 w:sz 走，两边版式对不上。图片则 Word / PDF 完全一致，字号可自由设定。
+
+版式约定（v2.5 起）：
+- **框里只放公式本身**，不再把「English（中文）标题」烘进图片；
+  标题由 sheetbase.Sheet.fml 作为 6.5 pt 加粗正文行放在公式框上方左侧。
+- 公式天然宽度超过版心（9.02 cm）时不再「标题一行 + 公式一行」，
+  而是照常返回宽度，由构建器等比缩到版心宽（会打印 [shrink] 警告）。
 
 对外接口：
     fi = FormulaImages(cache_dir, font_pt=6.5, scale=6)
-    info = fi.get(tex, label)   # {'png','w_cm','h_cm'}
+    info = fi.get(tex)          # {'png','w_cm','h_cm'}
     fi.close()
 
 构建 docx 时用 FormulaCache（只读 meta.json，不需要 playwright）。
@@ -15,6 +20,10 @@ Word 又按 w:sz 走，两边版式对不上。图片则 Word / PDF 完全一致
 import hashlib
 import json
 import os
+
+# 版式/渲染参数一变就改这个，避免命中旧图（旧图可能是「标题烘进框里」的版本）
+CACHE_VERSION = "v2-nolabel"
+
 
 def _find_katex_dir():
     """KaTeX 目录：环境变量 KATEX_DIR 优先；否则在 scripts/vendor/katex、../vendor/katex 里找。"""
@@ -32,10 +41,14 @@ def _find_katex_dir():
 
 
 KATEX_DIR = _find_katex_dir()
+
 PX = 2.54 / 96.0  # CSS px -> cm
 
+MAX_CM = 9.02   # 成品版心宽 9.36cm，留余量
 
-MAX_CM = 9.02   # 成品版心宽 9.36cm，留余量；超过就改成「标题在上、公式在下」的两行框
+# 框内纵向留白（CSS px）：标题移出后压到 0.5px，给 2 页排版省高度
+PAD_TB = 0.5
+PAD_LR = 3.1
 
 
 class FormulaImages:
@@ -63,16 +76,14 @@ class FormulaImages:
   html,body { margin:0; padding:0; background:#fff; color:#000; }
   #stage { padding: 2px; }
   .box { display:inline-flex; align-items:baseline; box-sizing:border-box;
-         border:0.7px solid #444; padding:0.9px 3.5px 0.9px 3.2px;
+         border:0.7px solid #444; padding:%(ptb)spx %(plr)spx %(ptb)spx %(plr)spx;
          background:#fff; }
-  .box.stack { flex-direction:column; align-items:flex-start; }
-  .box.stack .lb { margin:0 0 0.8px 0; }
-  .lb  { font-family:'Songti SC','STSong','Times New Roman',serif; font-weight:bold;
-         font-size:%(pt)spt; margin-right:5px; white-space:nowrap; }
   .fm  { display:inline-block; font-size:%(pt)spt; line-height:1.15; }
 </style>
 <script src="file://%(k)s/katex.min.js"></script>
-</head><body><div id="stage"></div></body></html>""" % {"k": KATEX_DIR, "pt": self.font_pt}
+</head><body><div id="stage"></div></body></html>""" % {
+            "k": KATEX_DIR, "pt": self.font_pt,
+            "ptb": PAD_TB, "plr": PAD_LR}
         page_path = os.path.join(self.cache_dir, "_render_page.html")
         with open(page_path, "w") as f:
             f.write(html)
@@ -81,34 +92,25 @@ class FormulaImages:
 
     # ----------------------------------------------------------------- get
     def get(self, tex, label=""):
-        key = hashlib.sha1(("%s|%s|%s" % (label, tex, self.font_pt)).encode("utf8")).hexdigest()[:16]
+        """渲染公式（只框公式）。label 仅为兼容旧调用保留，不再画进图片。"""
+        key = hashlib.sha1(("%s|%s|%s|%s" % (CACHE_VERSION, tex, self.font_pt,
+                                             self.scale)).encode("utf8")).hexdigest()[:16]
         if key in self._cache:
             return self._cache[key]
         self._n += 1
         eid = "b%d" % self._n
         info = self.page.evaluate("""(arg) => {
-            const [tex, label, eid, maxPx] = arg;
+            const [tex, eid, maxPx] = arg;
             const box = document.createElement('div');
             box.className = 'box'; box.id = eid;
-            if (label) {
-                const lb = document.createElement('span');
-                lb.className = 'lb'; lb.textContent = label;
-                box.appendChild(lb);
-            }
             const fm = document.createElement('span');
             fm.className = 'fm';
             box.appendChild(fm);
             document.getElementById('stage').appendChild(box);
             katex.render(tex, fm, {displayMode:false, throwOnError:true, strict:'ignore'});
-            let r = box.getBoundingClientRect();
-            let stacked = false;
-            if (r.width > maxPx) {           // 太宽：标题换到公式上面一行（两行框）
-                box.classList.add('stack');
-                stacked = true;
-                r = box.getBoundingClientRect();
-            }
-            return {w: r.width, h: r.height, stacked: stacked};
-        }""", [tex, label, eid, MAX_CM / PX])
+            const r = box.getBoundingClientRect();
+            return {w: r.width, h: r.height, tooWide: r.width > maxPx};
+        }""", [tex, eid, MAX_CM / PX])
         el = self.page.query_selector("#" + eid)
         png = el.screenshot()
         path = os.path.join(self.cache_dir, key + ".png")
@@ -126,7 +128,7 @@ class FormulaImages:
         meta = {"png": path,
                 "w_cm": round(im.width / self.scale * PX, 4),
                 "h_cm": round(im.height / self.scale * PX, 4),
-                "stacked": info.get("stacked", False)}
+                "too_wide": bool(info.get("tooWide"))}
         self.page.evaluate("() => { const n = document.querySelectorAll('#stage > div'); if (n.length) n[n.length-1].remove(); }")
         self._cache[key] = meta
         return meta
@@ -150,4 +152,4 @@ class FormulaCache:
                 self.meta = json.load(f)
 
     def get(self, tex, label=""):
-        return self.meta["%s\x00%s" % (label, tex)]
+        return self.meta[tex]

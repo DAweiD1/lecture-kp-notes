@@ -15,7 +15,7 @@ from inline_scripts import to_segments  # noqa: E402
 from docx import Document  # noqa: E402
 from docx.shared import Pt, Cm, RGBColor  # noqa: E402
 from docx.enum.section import WD_ORIENT  # noqa: E402
-from docx.enum.text import WD_ALIGN_PARAGRAPH  # noqa: E402
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING  # noqa: E402
 from docx.oxml.ns import qn  # noqa: E402
 from docx.oxml import OxmlElement  # noqa: E402
 
@@ -247,32 +247,55 @@ class Sheet:
                 self._emit(p, seg, style + ("b" if is_bold else ""))
         return p
 
+    _BK_TAG = re.compile(r"\s*[〔\[【]\s*备\s*[〕\]】]\s*$")
+
     def fml(self, tex, note=None, label=None, size=None, indent=0.0, sym=None):
-        """公式行：整块（标签+公式）为一张带细框图片，居中；下面一行「式中」符号说明。"""
+        """公式条目（v2.5 版式）：标题行（6.5 pt 加粗正文，左上）→ 只含公式的细框 → 式中行。
+
+        标题不再烘进公式图片；公式框里只有公式本身。
+        """
+        label = (label or "").strip()
+        if label:
+            # 去掉旧版抽取脚本带出来的〔备〕（备用公式）筛选标记：它不是公式名的一部分
+            label = self._BK_TAG.sub("", label).strip()
+        if label:
+            tp = self.doc.add_paragraph()
+            tight(tp, before=1.2, after=0.05, left=indent, hang=0.0, line=None)
+            tpf = tp.paragraph_format
+            tpf.keep_with_next = True
+            tpf.keep_together = True
+            tpf.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+            tpf.line_spacing = Pt(7.0)
+            r = tp.add_run(label)
+            r.bold = True
+            r.font.size = Pt(BODY_PT)
         p = self.doc.add_paragraph()
-        tight(p, before=1.9, after=0.0, left=indent, hang=0.0, line=None, keep=False)
+        tight(p, before=(0.30 if label else 1.9), after=0.0,
+              left=indent, hang=0.0, line=None)
         p.paragraph_format.keep_together = True
         if sym or note:
             p.paragraph_format.keep_with_next = True
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         rendered = False
         if self.fimg is not None:
             try:
-                info = self.fimg.get(tex, label or "")
+                info = self.fimg.get(tex)
                 # 超过版心宽度就等比缩小（极少见）
                 w = min(info["w_cm"], COL_W_CM - 0.34)
                 if info["w_cm"] > COL_W_CM - 0.34:
-                    print("  [shrink] %.2fcm -> %.2fcm : %r" % (info["w_cm"], w, tex[:40]))
+                    print("  [shrink] %.2fcm -> %.2fcm : %r"
+                          % (info["w_cm"], w, tex[:40]))
                 rimg = p.add_run()
                 rimg.add_picture(info["png"], width=Cm(w))
+                # LibreOffice 把缺省的 wp:inline distL 当成 0.125in（9pt），
+                # 左对齐时整张图会右移，标题/框对不齐；显式清零。
+                for inl in rimg._r.findall(".//" + qn("wp:inline")):
+                    for k in ("distT", "distB", "distL", "distR"):
+                        inl.set(k, "0")
                 rendered = True
             except Exception as e:
                 print("  [warn] 公式图片渲染失败 %r (%s)" % (tex[:70], e))
         if not rendered:
-            if label:
-                r = p.add_run(label + "：")
-                r.bold = True
-                r.font.size = Pt(BODY_PT)
             try:
                 p._p.append(make_math(tex, size_pt=(size or FORMULA_PT)))
             except Exception as e:
@@ -315,10 +338,9 @@ class Sheet:
         return p
 
     def _sym_line(self, text):
-        """「式中：…」符号说明：单独一行，小灰字，放在公式框下方。"""
+        """「式中：…」符号说明：单独一行小灰字，放在公式框下方；支持 **粗体**。"""
         p = self.doc.add_paragraph()
-        tight(p, before=0.5, after=1.0, left=0.12, hang=0.0, line=1.0)
-        from docx.enum.text import WD_LINE_SPACING
+        tight(p, before=0.25, after=0.55, left=0.12, hang=0.0, line=1.0)
         p.paragraph_format.keep_together = True
         p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
         p.paragraph_format.line_spacing = Pt(6.0)
@@ -326,13 +348,15 @@ class Sheet:
         rb.bold = True
         rb.font.size = Pt(SYM_PT)
         rb.font.color.rgb = RGBColor(0x55, 0x55, 0x55)
-        for i, seg in enumerate(self._split_math(text)):
-            if i % 2 == 1:
-                self._inline_tex(p, seg.strip(), SYM_PT, "d")
-            elif seg:
-                r = p.add_run(seg)
-                r.font.size = Pt(SYM_PT)
-                r.font.color.rgb = RGBColor(0x55, 0x55, 0x55)
+        for seg, bold in self._md_segments(text):
+            for i, part in enumerate(self._split_math(seg)):
+                if i % 2 == 1:
+                    self._inline_tex(p, part.strip(), SYM_PT, "bd" if bold else "d")
+                elif part:
+                    r = p.add_run(part)
+                    r.bold = bool(bold)
+                    r.font.size = Pt(SYM_PT)
+                    r.font.color.rgb = RGBColor(0x55, 0x55, 0x55)
         return p
 
     def _emit_note_sized(self, par, note, size):

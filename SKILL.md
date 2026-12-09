@@ -20,7 +20,7 @@ allowed-tools:
 metadata:
   trigger: 课程知识点汇总（公式 + 符号含义 + 一两句 + 习题归位）+ 公式表，一讲两份，A4 PDF
   source: 基于固定收益类课程（折现、久期、VaR、衍生品、MBS、二叉树）多轮改版固化
-  revision: "2026-12-02"
+  revision: "2026-12-09"
 ---
 
 # 课程知识点汇总 + 公式表（lecture-kp-notes）
@@ -248,6 +248,9 @@ bash scripts/build_pdf.sh --out cheat_sheet_A4.docx
 - 依赖：`python-docx`、`lxml`、`latex2mathml`、`PyMuPDF`、`playwright`、LibreOffice（`soffice`）；
   KaTeX 用 `scripts/vendor/katex`（`KATEX_DIR` 可覆盖）。
 - 输出：`cheat_sheet_A4.pdf`（2 页）；`qa_pdf.py` 打印每页各栏占用与溢栏数，`overflow problems: 0` 才算过。
+- 版式（2026-12 起）：每条公式先一行「**English（中文）**」标题，作为**普通正文行**放在公式框上方左侧
+  （加粗、6.5 pt = 小六，与正文同字号、左对齐）；**公式框里只有公式**（KaTeX PNG），框宽随公式自然宽度、
+  超过版心才等比缩；标题里的〔备〕（备用公式）标记渲染时自动剥掉，只留公式名。
 - 想保留手写的「式中」补充/公式表漏掉的公式：改 `from_formula_sheets.py` 里的 `EXTRA` / `SUPPLEMENT_SYM`
   （直接手改 `parts/*.py` 会被下次重抽覆盖）。
 - 版式/压缩技巧见 `references/cheat-sheet.md`。
