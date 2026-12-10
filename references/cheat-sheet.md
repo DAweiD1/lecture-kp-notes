@@ -69,6 +69,8 @@ python3 scripts/render_formula_cache.py
 
 ```bash
 bash scripts/build_pdf.sh --out cheat_sheet_A4.docx
+# 章标题默认印成「L02 固定收益证券基础  Ch 2」；考场版一般不要编号，加 --no-ch 去掉后半截
+bash scripts/build_pdf.sh --out cheat_sheet_A4.docx --no-ch
 ```
 
 `build_pdf.sh` 做四件事：渲染新公式 → `build_cheatsheet.py` 拼 docx → `soffice` 转 pdf →

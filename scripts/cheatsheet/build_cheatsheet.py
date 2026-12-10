@@ -64,7 +64,7 @@ def render_items(s, items):
             raise ValueError("未知条目类型 %r" % (kind,))
 
 
-def build(out_path, only=None, images=True, title=None, subject=None):
+def build(out_path, only=None, images=True, title=None, subject=None, show_ch=True):
     fi = None
     if images:
         fi = FormulaCache(os.path.join(ROOT, ".cache_formulas"))
@@ -77,7 +77,7 @@ def build(out_path, only=None, images=True, title=None, subject=None):
         raise SystemExit("parts/ 下没有 L*.py：先运行 from_formula_sheets.py --write")
     for name in names:
         part = load_part(name)
-        s.head(name, part.TITLE, getattr(part, "CH", None))
+        s.head(name, part.TITLE, getattr(part, "CH", None) if show_ch else None)
         render_items(s, part.ITEMS)
 
     s.line([("套路：", "b"),
@@ -106,6 +106,8 @@ if __name__ == "__main__":
     ap.add_argument("--title", default=None, help="docx 标题（默认 Final Cheat Sheet）")
     ap.add_argument("--subject", default=None, help="docx subject（默认 one A4 double-sided cheat sheet）")
     ap.add_argument("--no-images", action="store_true")
+    ap.add_argument("--no-ch", action="store_true", help="章标题后面不印「Ch 2」这类编号")
     a = ap.parse_args()
     only = a.only.split(",") if a.only else None
-    build(a.out, only, images=not a.no_images, title=a.title, subject=a.subject)
+    build(a.out, only, images=not a.no_images, title=a.title, subject=a.subject,
+          show_ch=not a.no_ch)

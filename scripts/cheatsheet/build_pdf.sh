@@ -11,10 +11,12 @@ fi
 SOFFICE="${SOFFICE:-$(command -v soffice || true)}"
 [ -n "$SOFFICE" ] || SOFFICE="/Applications/LibreOffice.app/Contents/MacOS/soffice"
 IMAGE=1
+EXTRA=""
 DOCX="cheat_sheet_A4.docx"
 while [ $# -gt 0 ]; do
   case "$1" in
     --no-images) IMAGE=0; shift ;;
+    --no-ch) EXTRA="$EXTRA --no-ch"; shift ;;
     --out) DOCX="$2"; shift 2 ;;
     *) echo "未知参数：$1" >&2; exit 2 ;;
   esac
@@ -24,9 +26,9 @@ PDF="${DOCX%.docx}.pdf"
 if [ "$IMAGE" = "1" ]; then python3 scripts/render_formula_cache.py; fi
 # 2) docx（python-docx）
 if [ "$IMAGE" = "1" ]; then
-  $PY scripts/build_cheatsheet.py --out "$DOCX"
+  $PY scripts/build_cheatsheet.py --out "$DOCX"$EXTRA
 else
-  $PY scripts/build_cheatsheet.py --out "$DOCX" --no-images
+  $PY scripts/build_cheatsheet.py --out "$DOCX" --no-images$EXTRA
 fi
 # 3) docx -> pdf
 "$SOFFICE" -env:UserInstallation="file:///tmp/lo_build_cheatsheet_${USER:-u}" \
