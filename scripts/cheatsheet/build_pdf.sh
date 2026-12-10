@@ -17,6 +17,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --no-images) IMAGE=0; shift ;;
     --no-ch) EXTRA="$EXTRA --no-ch"; shift ;;
+    --no-footer) EXTRA="$EXTRA --no-footer"; shift ;;
     --out) DOCX="$2"; shift 2 ;;
     *) echo "未知参数：$1" >&2; exit 2 ;;
   esac

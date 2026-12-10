@@ -64,7 +64,7 @@ def render_items(s, items):
             raise ValueError("未知条目类型 %r" % (kind,))
 
 
-def build(out_path, only=None, images=True, title=None, subject=None, show_ch=True):
+def build(out_path, only=None, images=True, title=None, subject=None, show_ch=True, footer=True):
     fi = None
     if images:
         fi = FormulaCache(os.path.join(ROOT, ".cache_formulas"))
@@ -80,11 +80,12 @@ def build(out_path, only=None, images=True, title=None, subject=None, show_ch=Tr
         s.head(name, part.TITLE, getattr(part, "CH", None) if show_ch else None)
         render_items(s, part.ITEMS)
 
-    s.line([("套路：", "b"),
-            ("定价=现金流×逐期 $Z$｜FRA/远期/互换=折现因子之比｜久期/凸性=现值权重×时间（²）｜"
-             "对冲=令净美元久期=0（再消凸性联立 2×2）｜期权=payoff/保险/collar/put-call parity｜树=两状态 $p^*$ 回推。", "")])
-    s.line([("检查：", "b"),
-            ("年化还是每期、净价还是全价、空头有没有取负、单位是 % / bp / 百万。", "")])
+    if footer:
+        s.line([("套路：", "b"),
+                ("定价=现金流×逐期 $Z$｜FRA/远期/互换=折现因子之比｜久期/凸性=现值权重×时间（²）｜"
+                 "对冲=令净美元久期=0（再消凸性联立 2×2）｜期权=payoff/保险/collar/put-call parity｜树=两状态 $p^*$ 回推。", "")])
+        s.line([("检查：", "b"),
+                ("年化还是每期、净价还是全价、空头有没有取负、单位是 % / bp / 百万。", "")])
 
     cp = s.doc.core_properties
     cp.title = title or "Final Cheat Sheet"
@@ -107,7 +108,8 @@ if __name__ == "__main__":
     ap.add_argument("--subject", default=None, help="docx subject（默认 one A4 double-sided cheat sheet）")
     ap.add_argument("--no-images", action="store_true")
     ap.add_argument("--no-ch", action="store_true", help="章标题后面不印「Ch 2」这类编号")
+    ap.add_argument("--no-footer", action="store_true", help="末尾不印「套路/检查」两行")
     a = ap.parse_args()
     only = a.only.split(",") if a.only else None
     build(a.out, only, images=not a.no_images, title=a.title, subject=a.subject,
-          show_ch=not a.no_ch)
+          show_ch=not a.no_ch, footer=not a.no_footer)

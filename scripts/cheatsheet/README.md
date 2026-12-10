@@ -34,8 +34,8 @@ python3 scripts/from_formula_sheets.py --write
 # 2) 公式图片缓存（需要 playwright；只渲染新公式）
 python3 scripts/render_formula_cache.py
 
-# 3) docx → pdf → 自检（--no-ch：章标题后面不印「Ch 2」这类编号）
-bash scripts/build_pdf.sh --out cheat_sheet_A4.docx --no-ch
+# 3) docx → pdf → 自检（--no-ch：不收章节编号；--no-footer：不要末尾「套路/检查」两行）
+bash scripts/build_pdf.sh --out cheat_sheet_A4.docx --no-ch --no-footer
 
 # 4) 「式中」符号覆盖自查（列出公式里有、式中没解释的记号）
 python3 scripts/audit_symbols.py
