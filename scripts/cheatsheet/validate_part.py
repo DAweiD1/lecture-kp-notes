@@ -15,7 +15,7 @@ from mathrender import make_math  # noqa: E402
 from inline_scripts import to_segments  # noqa: E402
 from sheetbase import Sheet  # noqa: E402
 
-MAX_LABEL = 8
+MAX_LABEL = 44   # 「English（中文）」一行放得下的上限（9.36 cm / 6.5 pt），超了会折行
 MAX_NOTE = 16
 
 
