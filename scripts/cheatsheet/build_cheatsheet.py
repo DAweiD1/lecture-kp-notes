@@ -52,6 +52,8 @@ def render_items(s, items):
             s.line([(it[1] + "：", "b"), (it[2], "")])
         elif kind == "T":
             s.line(it[1])
+        elif kind == "TN":          # 无项目符的一行（用于与公式平级的流程注记）
+            s.line(it[1], bullet="")
         elif kind == "K":
             s.trap(it[1])
         elif kind == "S":

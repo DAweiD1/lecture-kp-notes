@@ -30,7 +30,8 @@ python3 scripts/from_formula_sheets.py --write
 #  类型  标题                LaTeX                         note  式中符号说明
 ```
 
-- `F` 公式、`H` 小标题、`L` 普通行、`T`、`K`、`S`、`TB` 表格等，见 `sheetbase.py`。
+- `F` 公式、`H` 小标题、`L` 普通行、`T`（带 ▸ 的条目）、`TN`（无项目符，样式与公式标题平级，
+  用于「必考流程」这类和公式同等重要的注记，标签写 `**…**` 加粗）、`K` 坑、`S` 小字、`TB` 表格等，见 `sheetbase.py`。
 - 想要公式表之外的内容（老师口述的算法、补充公式）：写在 `from_formula_sheets.py` 的
   `EXTRA`（按 eq id 插在指定公式后）和 `SUPPLEMENT_SYM`（补式中说明）。
   **直接手改 `parts/*.py` 会在下次重抽时丢失。**
