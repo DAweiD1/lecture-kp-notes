@@ -179,9 +179,41 @@ def split_scripts(text):
     return segs
 
 
+def _plain(s):
+    """把一段内容压成纯文本（嵌套上下标只能压平：Word 里没有「下标的下标」）。"""
+    if "{" not in s:
+        return s
+    segs = split_scripts(s)
+    if not segs:
+        return s
+    return "".join(t for _, t in segs)
+
+
+def flatten_nested(s):
+    r"""`V_{T_{2}}` -> `V_{T2}`、`e^{r_{0}\Delta}` -> `e^{r0\Delta}`。
+
+    split_scripts 的正则只认一层花括号；二层以上的写法（下标里再带下标、
+    上标里带下标）会被切错，印出 `V_{T` + 小号 `2` + `}` 这种东西。
+    这里先把嵌套组压平，交给原来的单层逻辑处理。
+    """
+    out, i = [], 0
+    while i < len(s):
+        if s[i] in "_^" and i + 1 < len(s) and s[i + 1] == "{":
+            inner, j = _read_group(s, i + 1)
+            if "{" in inner:
+                out.append("%s{%s}" % (s[i], _plain(inner)))
+            else:
+                out.append(s[i:j])
+            i = j
+            continue
+        out.append(s[i])
+        i += 1
+    return "".join(out)
+
+
 def to_segments(text):
     """原文 → [(kind, text), ...]，kind ∈ {'t','sub','sup'}。无改动则原样返回。"""
-    expanded = expand_cmds(text)
+    expanded = flatten_nested(expand_cmds(text))
     segs = split_scripts(expanded)
     if segs is None:
         return [("t", expanded)]

@@ -35,6 +35,21 @@ python3 scripts/from_formula_sheets.py --write
   `EXTRA`（按 eq id 插在指定公式后）和 `SUPPLEMENT_SYM`（补式中说明）。
   **直接手改 `parts/*.py` 会在下次重抽时丢失。**
 
+### 2.1 「式中」写法（2026-12 起）
+
+「式中」是 cheat sheet 上唯一解释符号的地方，按这五条写：
+
+1. **符号要全**：公式里出现的每个记号都要有对应解释（下标也算，`$D_{A}$` 不等于 `$D$`）。
+   写完跑 `python3 scripts/audit_symbols.py` 自查——它把公式 LaTeX 里的记号与「式中」正文比对，列出漏解的条目。
+2. **不写出处**：课件页码、课件笔误注记、案例数字（「课件取 100」「案例 100 份」）都不要上纸。
+   考场上没有课件可翻，这些字只占版面，还容易让人以为漏了条件。
+3. **不截断、不加省略号**：抽取脚本不再往末尾补 `…`；渲染时 `sheetbase.SYM_TAIL_DOTS` 也会把历史数据里的
+   `；…`、`；…$` 剥掉。省略号在纸上读起来像「还有内容没写」。
+4. **嵌套下标自动压平**：`$V_{T_{2}}$` 印成 V 下标 T₂，`$V^{\mathrm{net}}_{T_{2}}$` 印成上标 net + 下标 T₂
+   （Word 没有「下标的下标」，由 `inline_scripts.flatten_nested` 压平）。
+5. **通用记号单独一行**：`Z` 折现因子、`P` 价格、`N` 本金、`Δ` 期长、`t/T` 时点、`i,j` 期数这类全表通用的记号，
+   在末尾写一行「**通用记号**：…」统一交代，不要每条重复解释。
+
 ## 3. 公式图片缓存
 
 ```bash
@@ -96,3 +111,6 @@ bash scripts/build_pdf.sh --out cheat_sheet_A4.docx
 | 某一栏底部 100%+ | 该栏超了 | `qa_pdf.py` 打印会指出 column 与溢出量，删该栏对应的 part 条目 |
 | 标题和公式框左边缘对不上（整图右移约 9 pt） | LibreOffice 把 `wp:inline` 缺省的 `distL` 当 0.125 in | `sheetbase.py` 把 `distT/distB/distL/distR` 显式清零（已内置） |
 | 旧缓存把标题画进了框里 | 版式改了但 `CACHE_VERSION` 没变 | 改 `formulaimg.py` 的 `CACHE_VERSION` 后重跑 `render_formula_cache.py` |
+| 式中把 `V_{T_{2}}` 印成代码 | 行内转换器原先只认一层花括号 | 已内置 `flatten_nested`；仍出现就把 `inline_scripts.py` 升级后重新生成 docx |
+| 式中末尾出现「…」 | 旧 `trim_sym` 截断时补点 | 2026-12 起不补点；旧数据由 `sheetbase.SYM_TAIL_DOTS` 渲染时剥掉 |
+| 公式里某个符号式中没解释 | 抽取时按 58 字截断，尾部符号被砍 | 跑 `scripts/audit_symbols.py` 查漏，补进 `SUPPLEMENT_SYM` 或对应 part |

@@ -32,6 +32,10 @@ COL_NUM = 3
 COL_W_CM = 9.36   # 成品栏宽（cm）
 COL_SPACE_TW = 150  # 栏间距 twips
 
+# 「式中」行末尾的截断标记：`；…`、`；…$`、`；$…$` 这些写法都是抽取脚本
+# 「一行放不下就在整条符号说明后补个省略号」留下的，不是符号表的一部分。
+SYM_TAIL_DOTS = re.compile(r"(?:[；;]?\s*\$?\s*(?:…|\.\.\.)\s*\$?\s*)+$")
+
 
 def _el(tag, **attrs):
     e = OxmlElement(tag)
@@ -171,7 +175,7 @@ class Sheet:
     # ---------------------------------------------------------------- 条目
     @staticmethod
     def _split_math(text):
-        """按未转义的 $ 切分；\$ 当作字面美元号。
+        r"""按未转义的 $ 切分；\$ 当作字面美元号。
 
         注意：非公式段里 \$ 还原成 "$" 直接显示；公式段里保留 "\$" 交给行内转换器。
         """
@@ -338,7 +342,12 @@ class Sheet:
         return p
 
     def _sym_line(self, text):
-        """「式中：…」符号说明：单独一行小灰字，放在公式框下方；支持 **粗体**。"""
+        """「式中：…」符号说明：单独一行小灰字，放在公式框下方；支持 **粗体**。
+
+        末尾的省略号（`；…`、`…$`、`$…$`）是抽取阶段「一行放不下就截断」留下的标记，
+        不是符号表的一部分，渲染前一律去掉（见 SYM_TAIL_DOTS）。
+        """
+        text = SYM_TAIL_DOTS.sub("", text or "").rstrip("；; ")
         p = self.doc.add_paragraph()
         tight(p, before=0.25, after=0.55, left=0.12, hang=0.0, line=1.0)
         p.paragraph_format.keep_together = True

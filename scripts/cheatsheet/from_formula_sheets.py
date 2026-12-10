@@ -178,7 +178,11 @@ def clean_label(name):
 
 
 def trim_sym(sym, max_chars=58):
-    """精简式中：整条整条地保留符号说明（不在 LaTeX 中间截断），总量控制在一行左右。"""
+    """精简式中：整条整条地保留符号说明（不在 LaTeX 中间截断），总量控制在一行左右。
+
+    2026-12-10：截断时不再补「…」。省略号在成品上看起来像「还有内容没写」，
+    而 cheat sheet 上每个公式本来就是挑主要符号写，末尾挂三个点只是噪音。
+    """
     if not sym:
         return ""
     sym = re.sub(r"^式中[：:]\s*", "", sym)
@@ -186,7 +190,6 @@ def trim_sym(sym, max_chars=58):
     out, total = [], 0
     for p in parts:
         if out and total + len(p) > max_chars:
-            out.append("…")
             break
         out.append(p)
         total += len(p) + 1

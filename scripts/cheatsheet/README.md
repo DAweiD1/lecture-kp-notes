@@ -19,6 +19,8 @@
   → 只含公式的细框 → 「式中」行；
 - 标题里的〔备〕（备用公式）标记渲染时自动剥掉，只留公式名；
 - 公式框左对齐，框宽随公式自然宽度；超过 `formulaimg.MAX_CM` 才等比缩到版心宽。
+- 「式中」行：不截断、不加省略号（`trim_sym` 不再补点，`sheetbase.SYM_TAIL_DOTS` 会剥历史数据里的点）；
+  行内公式的嵌套下标自动压平（`inline_scripts.flatten_nested`）；全表通用记号在末尾单独一行交代。
 
 ## 步骤
 
@@ -33,6 +35,9 @@ python3 scripts/render_formula_cache.py
 
 # 3) docx → pdf → 自检
 bash scripts/build_pdf.sh --out cheat_sheet_A4.docx
+
+# 4) 「式中」符号覆盖自查（列出公式里有、式中没解释的记号）
+python3 scripts/audit_symbols.py
 ```
 
 ## 依赖

@@ -253,6 +253,9 @@ bash scripts/build_pdf.sh --out cheat_sheet_A4.docx
   超过版心才等比缩；标题里的〔备〕（备用公式）标记渲染时自动剥掉，只留公式名。
 - 想保留手写的「式中」补充/公式表漏掉的公式：改 `from_formula_sheets.py` 里的 `EXTRA` / `SUPPLEMENT_SYM`
   （直接手改 `parts/*.py` 会被下次重抽覆盖）。
+- 「式中」五条硬规矩（2026-12 起）：① 符号全覆盖（写完跑 `scripts/audit_symbols.py` 查漏）；
+  ② 不写课件页码、笔误注记、案例数字这类出处；③ 不截断、不加省略号；④ 嵌套下标自动压平；
+  ⑤ 全表通用记号（`Z`/`P`/`N`/`Δ`/`t`/`T`/`i`/`j`）末尾单独一行「通用记号」交代。
 - 版式/压缩技巧见 `references/cheat-sheet.md`。
 
 ## 十、发布 / 脱敏（开源前必做）
