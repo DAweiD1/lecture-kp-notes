@@ -92,7 +92,7 @@ lecture-kp-notes/
 
 - **练习**　用 [course-exercise-bank](https://github.com/DAweiD1/course-exercise-bank) 按题练习，遇到不熟悉的公式再回看对应知识点。
 - **排版**　把选中的公式按 [handwritten-notes-codex](https://github.com/DAweiD1/handwritten-notes-codex) 的 JSON 格式整理成手写风格速查页。
-- **归档**　每讲的原课件、总结和错题可以一起放在[全知领域知识库](https://github.com/DAweiD1/CarryMind)的「学业 → 课程」里。
+- **归档**　每讲的原课件、总结和错题可以一起放在[全知领域知识库](https://github.com/DAweiD1/OmniRealm)的「学业 → 课程」里。
 
 ## 开源与脱敏
 
