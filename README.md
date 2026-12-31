@@ -82,11 +82,17 @@ lecture-kp-notes/
 
 ## 和 bilingual-slide-handout 的分工
 
-| | lecture-kp-notes | bilingual-slide-handout |
+| | lecture-kp-notes | [bilingual-slide-handout](https://github.com/DAweiD1/bilingual-slide-handout) |
 |---|---|---|
 | 产物 | 按知识点重排的复习总结 + 公式表 | 逐页「截图 + 翻译 + 讲解」对照讲义 |
 | 素材 | 课件 + 习题 + 考试 + 板书 | 只有课件 PDF |
 | 用途 | 复习、速记、做题、拼 cheat sheet | 精读原文、逐页对照 |
+
+## 复习时怎么搭配
+
+- **练习**　用 [course-exercise-bank](https://github.com/DAweiD1/course-exercise-bank) 按题练习，遇到不熟悉的公式再回看对应知识点。
+- **排版**　把选中的公式按 [handwritten-notes-codex](https://github.com/DAweiD1/handwritten-notes-codex) 的 JSON 格式整理成手写风格速查页。
+- **归档**　每讲的原课件、总结和错题可以一起放在[全知领域知识库](https://github.com/DAweiD1/CarryMind)的「学业 → 课程」里。
 
 ## 开源与脱敏
 
